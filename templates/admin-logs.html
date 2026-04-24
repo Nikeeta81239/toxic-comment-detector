@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Logs</title>
+<style>
+body{margin:0;font-family:Segoe UI;background:#f5f7fb}
+.admin-container{display:flex;min-height:100vh}
+.sidebar{width:260px;background:linear-gradient(180deg,#4a6fa5,#166088);color:white;padding:20px}
+.sidebar a{display:block;padding:12px;color:white;text-decoration:none}
+.main-content{flex:1;padding:30px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.1)}
+</style>
+</head>
+
+<body>
+<div class="admin-container">
+
+<div class="sidebar">
+<h2>AI Cyber Shield</h2>
+<a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+<a href="{{ url_for('admin_logs') }}">Logs</a>
+<a href="{{ url_for('admin_blocked') }}">Blocked Users</a>
+<a href="{{ url_for('logout') }}">Logout</a>
+</div>
+
+<div class="main-content">
+<h1>System Logs</h1>
+<div class="card">
+<h3>System Logs</h3>
+
+{% for log in logs %}
+<p>{{ log }}</p>
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+</body>
+</html>

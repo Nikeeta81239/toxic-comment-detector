@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Login | AI Cyber Shield</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #12141d, #0d0f16);
+            font-family: 'Segoe UI', Tahoma;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white
+        }
+
+        .login-box {
+            background: #1a1d29;
+            padding: 40px;
+            width: 380px;
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5)
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 25px
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: none;
+            background: #252836;
+            color: white
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #4a6fa5, #166088);
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 10px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-box">
+        <h2><i class="fas fa-user-shield"></i> Admin Login</h2>
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+venv/
+.env
+toxic_xlmr_model/
+toxic_fast_model/
+results/
+*.log
+.DS_Store
+users.json
+blocked_users.json
+comments.db
+Toxic-Comment-Detector-main/

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Toxic Comment Detector | AI Security Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<main class="page-shell">
+<div class="container">
+<div class="header">
+<div class="eyebrow"><i class="fas fa-wave-square"></i> AI Threat Analysis</div>
+<h1><i class="fas fa-shield-alt"></i> Toxic Comment Detector</h1>
+<p>Multilingual AI-Based Content Security Scanner</p>
+</div>
+
+<div class="input-shell">
+<textarea id="comment" placeholder="Enter comment to analyze..."></textarea>
+</div>
+
+<div class="button-row">
+<button onclick="analyze()">SCAN COMMENT</button>
+</div>
+
+<div class="result-box">
+<p id="result">Awaiting analysis...</p>
+</div>
+
+<div class="admin-link-row">
+<a href="{{ url_for('login') }}"><i class="fas fa-user-shield"></i> Admin Login</a>
+</div>
+</div>
+</main>
+
+<script>
+function analyze(){
+    const comment = document.getElementById("comment").value;
+
+    if(comment.trim() === ""){
+        document.getElementById("result").innerText = "Please enter a comment.";
+        return;
+    }
+
+    fetch("/predict",{
+        method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:"comment="+encodeURIComponent(comment)
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        const resultBox = document.getElementById("result");
+
+        resultBox.innerText = data.message;
+
+        if(data.status === "blocked"){
+            resultBox.className = "danger";
+        } else {
+            resultBox.className = "safe";
+        }
+    })
+    .catch(()=>{
+        document.getElementById("result").innerText = "Error connecting to server.";
+    });
+}
+</script>
+
+</body>
+</html>

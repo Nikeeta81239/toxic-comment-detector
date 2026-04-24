@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blocked Users | AI Cyber Shield</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+
+<body class="admin-theme">
+<div class="admin-layout">
+
+<aside class="sidebar">
+<div class="brand">
+<div class="brand-icon"><i class="fas fa-shield-alt"></i></div>
+<div>
+<h2>AI Cyber Shield</h2>
+<p>Security Console</p>
+</div>
+</div>
+
+<nav class="sidebar-nav">
+<a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
+<a href="{{ url_for('admin_logs') }}"><i class="fas fa-file-lines"></i> Logs</a>
+<a href="{{ url_for('blocked_users') }}" class="active"><i class="fas fa-user-lock"></i> Blocked Users</a>
+<a href="{{ url_for('logout') }}"><i class="fas fa-right-from-bracket"></i> Logout</a>
+</nav>
+</aside>
+
+<main class="main-content">
+<section class="page-header glass-card">
+<div>
+<span class="section-badge">Admin Panel</span>
+<h1>Blocked Users Control Center</h1>
+<p>Manually block any existing user, review live blocked records, and manage account access from one place.</p>
+</div>
+
+<div class="stats-grid single-stat">
+<div class="stat-card">
+<div class="stat-icon"><i class="fas fa-user-slash"></i></div>
+<div>
+<span class="stat-label">Total Blocked Users</span>
+<strong class="stat-value">{{ total_blocked }}</strong>
+<p class="stat-meta">Active blocked records from current storage</p>
+</div>
+</div>
+</div>
+</section>
+
+<div class="alert storage-alert">
+<i class="fas fa-database"></i>
+<span>{{ storage_label }}</span>
+</div>
+
+{% if request.args.get('status') == 'blocked_success' %}
+<div class="alert success-alert">
+<i class="fas fa-circle-check"></i>
+<span>User blocked successfully.</span>
+</div>
+{% elif request.args.get('status') == 'unblocked' %}
+<div class="alert success-alert">
+<i class="fas fa-unlock"></i>
+<span>User unblocked successfully.</span>
+</div>
+{% elif request.args.get('status') == 'deleted' %}
+<div class="alert success-alert">
+<i class="fas fa-trash-can"></i>
+<span>Blocked record deleted successfully.</span>
+</div>
+{% elif request.args.get('status') == 'error' %}
+<div class="alert error-alert">
+<i class="fas fa-triangle-exclamation"></i>
+<span>{{ request.args.get('message', 'Unable to complete the requested action.') }}</span>
+</div>
+{% endif %}
+
+<section class="toolbar glass-card">
+<form method="GET" action="{{ url_for('blocked_users') }}" class="search-form">
+<div class="search-input-wrap">
+<i class="fas fa-search"></i>
+<input
+    type="text"
+    name="search"
+    value="{{ search }}"
+    placeholder="Search by username or email"
+    aria-label="Search blocked users"
+>
+</div>
+<button type="submit" class="primary-btn">Search</button>
+{% if search %}
+<a href="{{ url_for('blocked_users') }}" class="secondary-btn">Clear</a>
+{% endif %}
+</form>
+</section>
+
+<section class="manual-block-card glass-card">
+<div class="card-heading">
+<div>
+<h2>Block User Manually</h2>
+<p>Search an existing account, choose a reason and duration, then apply the block instantly.</p>
+</div>
+<div class="mini-badge"><i class="fas fa-user-shield"></i> Admin Action</div>
+</div>
+
+<form method="POST" action="{{ url_for('manual_block_user', search=search) }}" class="manual-block-form">
+<div class="form-grid">
+<div class="field-group field-wide">
+<label for="user_identifier">Username or Email</label>
+<input
+    id="user_identifier"
+    name="user_identifier"
+    type="text"
+    class="input-control"
+    list="userSuggestions"
+    placeholder="Search existing user by username or email"
+    required
+>
+<datalist id="userSuggestions">
+{% for option in user_options %}
+<option value="{{ option.username }}">{{ option.username }} | {{ option.email }}</option>
+<option value="{{ option.email }}">{{ option.username }} | {{ option.email }}</option>
+{% endfor %}
+</datalist>
+</div>
+
+<div class="field-group">
+<label for="reason">Reason</label>
+<select id="reason" name="reason" class="select-control" required>
+{% for reason in reason_options %}
+<option value="{{ reason }}">{{ reason }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="field-group">
+<label for="duration">Duration</label>
+<select id="duration" name="duration" class="select-control" required>
+{% for duration in duration_options %}
+<option value="{{ duration }}">{{ duration }}</option>
+{% endfor %}
+</select>
+</div>
+</div>
+
+<div class="form-footer">
+<p class="form-hint">Only existing users from the `users` table can be blocked manually.</p>
+<button type="submit" class="primary-btn large-btn">Block User</button>
+</div>
+</form>
+</section>
+
+<section class="table-card glass-card">
+<div class="card-heading table-heading">
+<div>
+<h2>Blocked Users List</h2>
+<p>Current blocked records with full action controls.</p>
+</div>
+</div>
+
+{% if blocked %}
+<div class="table-wrap">
+<table class="admin-table">
+<thead>
+<tr>
+<th>ID</th>
+<th>Username</th>
+<th>Email</th>
+<th>Reason</th>
+<th>Duration</th>
+<th>Blocked Date</th>
+<th>Unblock Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+{% for user in blocked %}
+<tr>
+<td>#{{ user.id }}</td>
+<td>{{ user.username or 'N/A' }}</td>
+<td>{{ user.email or 'N/A' }}</td>
+<td>{{ user.reason or 'Manual Admin Action' }}</td>
+<td>{{ user.duration or 'Permanent' }}</td>
+<td>{{ user.blocked_at or 'N/A' }}</td>
+<td>{{ user.unblock_at or 'Permanent' }}</td>
+<td>
+<span class="status-pill {% if user.status == 'blocked' %}blocked{% else %}inactive{% endif %}">
+{{ user.status|title }}
+</span>
+</td>
+<td>
+<div class="action-stack">
+<form method="POST" action="{{ url_for('unblock_user', user_id=user.id, search=search) }}">
+<button type="submit" class="danger-btn">Unblock</button>
+</form>
+<form method="POST" action="{{ url_for('delete_block', block_id=user.id, search=search) }}">
+<button type="submit" class="secondary-btn delete-btn">Delete</button>
+</form>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+<div class="empty-icon">&#128737;</div>
+<h2>No blocked users currently</h2>
+<p>System Secure</p>
+</div>
+{% endif %}
+</section>
+</main>
+
+</div>
+</body>
+</html>

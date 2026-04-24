@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+
+<body>
+
+<div class="admin-container">
+
+    <div class="header">
+        <h1>Admin Dashboard</h1>
+        <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <div class="logs-section">
+        <h2>Action Logs</h2>
+
+        <div class="logs">
+            {% if logs %}
+                {% for log in logs %}
+                    <div class="log-item">{{ log }}</div>
+                {% endfor %}
+            {% else %}
+                <p>No logs available</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
